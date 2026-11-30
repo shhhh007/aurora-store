@@ -10,7 +10,7 @@ const fmt = (n) => AuroraStore.fmt(n);
 
 const state = {
   authed: false,
-  caps: { kv: false, r2: false, password: false },
+  caps: { kv: false, r2: false, password: false, secret: false },
   products: [],
 };
 
@@ -83,7 +83,8 @@ function setupNote() {
   const missing = [];
   if (!c.kv) missing.push('KV namespace bound as <code>PRODUCTS</code>');
   if (!c.media) missing.push('photo storage: R2 bucket bound as <code>MEDIA</code> (or KV <code>MEDIA_KV</code>)');
-  if (!c.password) missing.push('environment variables <code>ADMIN_PASSWORD</code> and <code>SESSION_SECRET</code>');
+  if (!c.password) missing.push('environment variable <code>ADMIN_PASSWORD</code>');
+  if (!c.secret) missing.push('environment variable <code>SESSION_SECRET</code> (a long random string; sign-in is blocked without it)');
   if (!missing.length) return '';
   return `
     <div class="admin-note">
@@ -462,7 +463,7 @@ async function boot() {
     state.caps = s.configured || state.caps;
   } catch {
     state.authed = false;
-    state.caps = { kv: false, r2: false, password: false };
+    state.caps = { kv: false, r2: false, password: false, secret: false };
   }
   $('[data-logout]').hidden = !state.authed;
 
